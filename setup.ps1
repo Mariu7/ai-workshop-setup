@@ -72,7 +72,23 @@ try {
     $browserList = & winget list --id $browserId --exact --accept-source-agreements --disable-interactivity
     $browserListExitCode = $LASTEXITCODE
     if ($browserListExitCode -eq -1978335212) {
-        Install-WingetPackage $browserId
+        try {
+            Install-WingetPackage $browserId
+        } catch {
+            Write-Warning "Automatic installation of DB Browser for SQLite failed: $_"
+            Write-Host 'Install DB Browser for SQLite manually from https://sqlitebrowser.org/dl/ and finish its installer.'
+            $answer = Read-Host 'Has the installation finished? [y/N]'
+            if ($answer -notmatch '^(y|yes)$') {
+                throw 'DB Browser for SQLite installation was not confirmed. Complete it and rerun setup.'
+            }
+            $browserList = & winget list --id $browserId --exact --accept-source-agreements --disable-interactivity
+            $browserListExitCode = $LASTEXITCODE
+            if ($browserListExitCode -eq -1978335212) {
+                throw 'WinGet did not detect DB Browser for SQLite after manual installation. Check the installation and rerun setup.'
+            } elseif ($browserListExitCode -ne 0) {
+                throw "WinGet could not check the manual installation (exit code $browserListExitCode): $($browserList -join ' ')"
+            }
+        }
     } elseif ($browserListExitCode -ne 0) {
         throw "WinGet could not check whether DB Browser for SQLite is installed (exit code $browserListExitCode): $($browserList -join ' ')"
     }
@@ -98,8 +114,11 @@ try {
     & $venvPython -m pip check
     if ($LASTEXITCODE -ne 0) { throw 'Installed Python dependencies are inconsistent. Review the pip output.' }
 
-    Write-Host "`nInstallation finished. Start Docker Desktop and complete its first-run setup."
-    Write-Host 'Open a new PowerShell, set OPENAI_API_KEY, then run: powershell -ExecutionPolicy Bypass -File .\verify.ps1'
+    Write-Host "`nInstallation finished. Running verification..."
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'verify.ps1')
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Installation finished, but verification failed. Resolve the reported checks, then rerun verify.ps1.'
+    }
 } catch {
     Write-Error $_
     exit 1

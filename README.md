@@ -27,6 +27,8 @@ The script asks for confirmation before installing software. It accepts WinGet's
 
 The Python packages are not pinned, so their versions can change. Installations can take considerable time and disk space. Rerun the script after resolving any reported errors; it does not remove existing environments or software. A new terminal or Windows restart may be needed after installing system tools. If an existing `.venv` uses another Python version, move or remove it yourself before rerunning.
 
+If WinGet cannot install DB Browser for SQLite, setup pauses so you can install it manually and confirm. Setup checks the installation through WinGet before continuing.
+
 Start Docker Desktop and finish its initial prompts. You may need to enable virtualization, install WSL 2, or restart Windows. Docker must be running for the sandbox labs.
 
 Open DB Browser for SQLite from the Start menu to create or open SQLite database files.
@@ -47,7 +49,7 @@ This sets the key only for the current process and its children. Do not paste ke
 
 ## Verify and use
 
-After restarting your terminal if necessary, starting Docker Desktop, and setting the key:
+Setup runs verification automatically after installation. It will report failures if Docker is not running or the API key is not set in the PowerShell session that launched setup. After restarting your terminal if necessary, starting Docker Desktop, and setting the key, rerun verification:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\verify.ps1
