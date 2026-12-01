@@ -40,7 +40,7 @@ try {
     if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
         throw 'WinGet is required. Install or update App Installer from Microsoft Store and rerun setup.'
     }
-    Write-Host 'This installs Python 3.12, Node.js LTS, SQLite and Docker Desktop when needed.'
+    Write-Host 'This installs Python 3.12, Node.js LTS, SQLite, DB Browser for SQLite and Docker Desktop when needed.'
     Write-Host 'WinGet package and source agreements will be accepted. Installers may request administrator approval.'
     Write-Host 'Python packages will be installed into .venv in this folder.'
     $answer = Read-Host 'Continue? [y/N]'
@@ -67,6 +67,14 @@ try {
         if (-not (Get-Command sqlite3.exe -ErrorAction SilentlyContinue)) {
             throw 'sqlite3.exe is not on PATH. Open a new PowerShell or add the WinGet links directory to PATH, then rerun setup.'
         }
+    }
+    $browserId = 'DBBrowserForSQLite.DBBrowserForSQLite'
+    $browserList = & winget list --id $browserId --exact --accept-source-agreements --disable-interactivity
+    $browserListExitCode = $LASTEXITCODE
+    if ($browserListExitCode -eq -1978335212) {
+        Install-WingetPackage $browserId
+    } elseif ($browserListExitCode -ne 0) {
+        throw "WinGet could not check whether DB Browser for SQLite is installed (exit code $browserListExitCode): $($browserList -join ' ')"
     }
     if (-not (Test-Path (Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'))) {
         Install-WingetPackage 'Docker.DockerDesktop'

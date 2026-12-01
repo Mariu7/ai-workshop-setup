@@ -21,12 +21,15 @@ The script asks for confirmation before installing software. It accepts WinGet's
 - Python 3.12 through WinGet, alongside other Python installations if necessary. A `.venv` is created in this folder.
 - Node.js LTS if Node.js 22.19 or newer is not already on PATH.
 - The SQLite command-line tool if `sqlite3.exe` is not on PATH.
+- [DB Browser for SQLite](https://sqlitebrowser.org/) for a graphical interface, if not already installed.
 - Docker Desktop if it is not installed in its standard location.
 - All packages in `requirements.txt` inside `.venv`.
 
 The Python packages are not pinned, so their versions can change. Installations can take considerable time and disk space. Rerun the script after resolving any reported errors; it does not remove existing environments or software. A new terminal or Windows restart may be needed after installing system tools. If an existing `.venv` uses another Python version, move or remove it yourself before rerunning.
 
 Start Docker Desktop and finish its initial prompts. You may need to enable virtualization, install WSL 2, or restart Windows. Docker must be running for the sandbox labs.
+
+Open DB Browser for SQLite from the Start menu to create or open SQLite database files.
 
 ## OpenAI account
 
@@ -51,4 +54,4 @@ powershell -ExecutionPolicy Bypass -File .\verify.ps1
 .\.venv\Scripts\Activate.ps1
 ```
 
-The verifier checks Python package metadata and dependency consistency, Node's version, the SQLite CLI, Docker engine connectivity, and whether the key is present. It does not validate the key, billing, model downloads, or run the labs. If activation is blocked, use `.\.venv\Scripts\python.exe` directly, or run `Set-ExecutionPolicy -Scope Process Bypass` before activation.
+The verifier checks Python package metadata and dependency consistency, Node's version, the SQLite CLI, DB Browser for SQLite via WinGet, Docker engine connectivity, and whether the key is present. It does not validate the key, billing, model downloads, or run the labs. If activation is blocked, use `.\.venv\Scripts\python.exe` directly, or run `Set-ExecutionPolicy -Scope Process Bypass` before activation.
